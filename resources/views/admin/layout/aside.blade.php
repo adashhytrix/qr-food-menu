@@ -1,6 +1,13 @@
 
   <aside class="sidebar" id="sidebar">
-    <div class="brand"><i class="bi bi-funnel"></i><span><span>Get</span>Stats</span></div>
+    <a class="brand restaurant-brand" href="{{ route('admin.dashboard') }}" title="{{ $currentRestaurant->name }}">
+      @if($currentRestaurant->logo)
+        <img class="brand-logo" src="{{ asset('storage/'.$currentRestaurant->logo) }}" alt="">
+      @else
+        <span class="brand-icon"><i class="bi bi-shop" aria-hidden="true"></i></span>
+      @endif
+      <span class="brand-name">{{ $currentRestaurant->name }}</span>
+    </a>
     <nav class="nav-area">
       <a class="side-link {{ Request::is('admin/dashboard*') ? 'active' : '' }} " href="{{ route('admin.dashboard') }}" data-page="Dashboard"><i class="bi bi-house"></i>Dashboard</a>
       <a class="side-link {{ Request::is('admin/orders*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}" data-page="Orders"><i class="bi bi-bar-chart-line"></i>Orders</a>

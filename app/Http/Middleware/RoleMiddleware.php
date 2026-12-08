@@ -28,7 +28,7 @@ class RoleMiddleware
         $adminRoles = $admin->roles
             ->pluck('slug')
             ->all();
-dd($adminRoles, $roles);
+
         // Allow access if any assigned role matches
         if (empty(array_intersect($adminRoles, $roles))) {
             abort(403, 'You are not authorized to access this page.');

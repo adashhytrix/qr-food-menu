@@ -5,8 +5,6 @@ use App\Http\Controllers\PublicMenuController;
 use App\Http\Controllers\Admin\RestaurantTableController;
 use App\Http\Controllers\Restaurant\Auth\RegistrationController;
 use App\Http\Controllers\Restaurant\Auth\LoginController;
-use Illuminate\Support\Facades\Auth;
-
 use App\Http\Controllers\CustomerOrderController;
 
 
@@ -66,28 +64,13 @@ Route::middleware('guest:web')->group(function () {
 });
 
 // Restaurant owner authenticated routes
-Route::middleware('auth:web')
+Route::middleware(['auth:web', 'restaurant.owner'])
     ->prefix('restaurant')
     ->name('restaurant.')
     ->group(function () {
 
         Route::get('/dashboard', function () {
-            $user = Auth::guard('web')->user();
-
-            abort_unless(
-                $user->role === 'owner' &&
-                $user->status &&
-                $user->restaurant &&
-                $user->restaurant->status,
-                403
-            );
-
-            $restaurant = $user->restaurant;
-
-            return view('restaurant.dashboard', compact(
-                'user',
-                'restaurant'
-            ));
+            return redirect()->route('admin.dashboard');
         })->name('dashboard');
 
         Route::post('/logout', [LoginController::class, 'destroy'])

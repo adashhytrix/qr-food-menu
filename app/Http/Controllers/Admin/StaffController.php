@@ -7,16 +7,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Restaurant;
-use App\Models\Staff;
+use App\Services\CurrentRestaurant;
+use App\Services\PlanLimitService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use App\Services\PlanLimitService;
 
 class StaffController extends Controller
 {
     private function restaurant(): Restaurant
     {
-        return Restaurant::firstOrFail();
+        return app(CurrentRestaurant::class)->get();
     }
 
     public function index()
@@ -34,49 +34,34 @@ class StaffController extends Controller
         return view('admin.staff.create');
     }
 
-   
-public function store(Request $request)
-{
-    $restaurant = $this->restaurant();
-
-    try {
-
+    public function store(Request $request)
+    {
+        $restaurant = $this->restaurant();
         app(PlanLimitService::class)->check($restaurant, 'staff');
 
-    } catch (\Throwable $e) {
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => [
+                'required',
+                'email',
+                'max:150',
+                Rule::unique('staff', 'email')
+                    ->where('restaurant_id', $restaurant->id),
+            ],
+            'phone' => 'nullable|string|max:20',
+            'password' => 'required|string|min:8|confirmed',
+            'role' => [
+                'required',
+                Rule::in(['manager', 'kitchen', 'waiter']),
+            ],
+        ]);
 
-        return back()
-            ->withInput()
-            ->with('error', $e->getMessage());
+        $restaurant->staff()->create($validated);
+
+        return redirect()
+            ->route('admin.staff.index')
+            ->with('success', 'Staff member created successfully.');
     }
-
-    $validated = $request->validate([
-        'name' => 'required|string|max:100',
-
-        'email' => [
-            'required',
-            'email',
-            'max:150',
-            Rule::unique('staff', 'email')
-                ->where('restaurant_id', $restaurant->id),
-        ],
-
-        'phone' => 'nullable|string|max:20',
-        'password' => 'required|string|min:8|confirmed',
-
-        'role' => [
-            'required',
-            Rule::in(['manager', 'kitchen', 'waiter']),
-        ],
-    ]);
-
-    $restaurant->staff()->create($validated);
-
-    return redirect()
-        ->route('admin.staff.index')
-        ->with('success', 'Staff member created successfully.');
-}
-
 
     public function edit($id)
     {
@@ -90,7 +75,6 @@ public function store(Request $request)
     public function update(Request $request, $id)
     {
         $restaurant = $this->restaurant();
-
         $staffMember = $restaurant->staff()->findOrFail($id);
 
         $validated = $request->validate([

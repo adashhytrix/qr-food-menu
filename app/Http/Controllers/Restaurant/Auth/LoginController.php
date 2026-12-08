@@ -43,7 +43,7 @@ class LoginController extends Controller
             ]);
         }
 
-        return redirect()->route('restaurant.dashboard');
+        return redirect()->route('admin.dashboard');
     }
 
     public function destroy(Request $request)

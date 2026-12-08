@@ -8,21 +8,21 @@ use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
+use App\Services\CurrentRestaurant;
 
 class KitchenController extends Controller
 {
-    // private function restaurant(): Restaurant
-    // {
-    //     return Restaurant::firstOrFail();
-    // }
-    private function restaurant(): Restaurant
-{
-    if (Auth::guard('staff')->check()) {
-        return Auth::guard('staff')->user()->restaurant;
-    }
+        private function restaurant(): Restaurant
+        {
+            if (Auth::guard('staff')->check()) {
+                $restaurant = Auth::guard('staff')->user()->restaurant;
+                abort_unless($restaurant && $restaurant->status, 403);
 
-    return Restaurant::firstOrFail();
-}
+                return $restaurant;
+            }
+
+            return app(CurrentRestaurant::class)->get();
+        }
 
     public function index()
     {

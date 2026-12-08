@@ -24,23 +24,21 @@ use App\Http\Controllers\Admin\PaymentController;
 Route::prefix('admin')->name('admin.')->group(function () {
 
     // Login routes
-    Route::middleware('guest:admin')->group(function () {
+    Route::middleware('guest:web')->group(function () {
         Route::get('/login', [LoginController::class, 'index'])->name('login.index');
         Route::post('/login', [LoginController::class, 'login'])->name('login');
     });
 
-    // All logged-in admins
-    Route::middleware('auth:admin')->group(function () {
+    Route::middleware(['auth:web', 'restaurant.owner'])->group(function () {
         Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
        // Dashboard: all allowed roles
         // Route::middleware('role:super_admin,admin,manager,staff')->group(function () {
             
             Route::get('/dashboard', [DashboardController::class, 'dashboard'])->name('dashboard');
-            Route::get('/charts', [DashboardController::class, 'charts'])->name('charts');
-            
-            
-        Route::resource('categories', CategoryController::class);
-        Route::resource('products', ProductController::class);
+        Route::resource('categories', CategoryController::class)
+            ->except(['show']);
+        Route::resource('products', ProductController::class)
+            ->except(['show']);
 
         Route::get('/tables', [RestaurantTableController::class, 'index'])
             ->name('tables.index');
@@ -85,6 +83,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
               Route::get('/profile', [ProfileController::class, 'index'])
                     ->name('profile.index');
+
+              Route::put('/profile', [ProfileController::class, 'update'])
+                    ->name('profile.update');
         // });
 
         // Permissions: Super Admin only

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -16,7 +15,7 @@ class ProductController extends Controller
 {
     private function restaurant()
     {
-        return Restaurant::firstOrFail();
+        return app(\App\Services\CurrentRestaurant::class)->get();
     }
 
     public function index()

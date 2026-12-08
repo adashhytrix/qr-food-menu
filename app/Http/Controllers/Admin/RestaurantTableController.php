@@ -8,14 +8,13 @@ use App\Models\RestaurantTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Services\PlanLimitService;
+use App\Services\CurrentRestaurant;
 
 class RestaurantTableController extends Controller
 {
     private function restaurant()
     {
-        // Temporary: first restaurant for MVP.
-        // Replace with authenticated restaurant membership later.
-        return Restaurant::firstOrFail();
+        return app(CurrentRestaurant::class)->get();
     }
 
     public function index()
@@ -35,8 +34,7 @@ class RestaurantTableController extends Controller
     public function store(Request $request)
     {
         $restaurant = $this->restaurant();
-        
-app(PlanLimitService::class)->check($restaurant, 'tables');
+        app(PlanLimitService::class)->check($restaurant, 'tables');
 
         $validated = $request->validate([
             'table_number' => [

@@ -30,12 +30,14 @@ Route::prefix('staff')
         Route::middleware('staff.role:manager,kitchen')->group(function () {
 
             Route::get('/kitchen', [KitchenController::class, 'index'])
+                ->middleware('plan.feature:Kitchen Display')
                 ->name('kitchen');
 
             Route::patch('/kitchen/{id}/status', [
                 KitchenController::class,
                 'updateStatus'
-            ])->name('kitchen.status');
+            ])->middleware('plan.feature:Kitchen Display')
+                ->name('kitchen.status');
 
         });
 

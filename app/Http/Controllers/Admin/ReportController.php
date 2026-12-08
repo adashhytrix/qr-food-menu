@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 
 use App\Http\Controllers\Controller;
-use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Services\CurrentRestaurant;
 
 class ReportController extends Controller
 {
@@ -26,7 +26,7 @@ class ReportController extends Controller
             $validated['to'] ?? now()->toDateString()
         )->endOfDay();
 
-        $restaurant = Restaurant::firstOrFail();
+        $restaurant = app(CurrentRestaurant::class)->get();
 
         $ordersQuery = $restaurant->orders()
             ->whereBetween('created_at', [$from, $to]);

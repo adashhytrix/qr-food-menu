@@ -9,15 +9,13 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Services\CurrentRestaurant;
 
 class PaymentController extends Controller
 {
     private function restaurant()
     {
-        // Temporary single-restaurant development setup.
-        // Replace with the authenticated admin's restaurant when onboarding
-        // multiple restaurants.
-        return Restaurant::firstOrFail();
+        return app(CurrentRestaurant::class)->get();
     }
 
     public function index()

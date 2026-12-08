@@ -14,6 +14,9 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertStatus(200);
+        $response->assertOk()
+            ->assertSee('Turn every table into a')
+            ->assertSee(route('restaurant.register'))
+            ->assertSee('Frequently asked questions');
     }
 }

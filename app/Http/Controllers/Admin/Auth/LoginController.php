@@ -16,43 +16,42 @@ class LoginController extends Controller
     public function login(Request $request)
     {
        
-         $credentials = $request->validate([
-        'email' => ['required', 'email'],
-        'password' => ['required'],
-    ]);
+        $credentials = $request->validate([
+             'email' => ['required', 'email'],
+             'password' => ['required', 'string'],
+        ]);
+        $credentials['role'] = 'owner';
+        $credentials['status'] = true;
 
-        $credentials = $request->only('email', 'password');
-
-        if (auth()->guard('admin')->attempt($credentials)) {
+        if (Auth::guard('web')->attempt($credentials, $request->boolean('remember'))) {
              $request->session()->regenerate();
-                 $admin = Auth::guard('admin')->user();
 
-        // return match ($admin->role) {
-        //     'super_admin' => redirect()->route('admin.dashboard'),
-        //     'admin'       => redirect()->route('admin.dashboard'),
-        //     'manager'     => redirect()->route('admin.reports'),
-        //     'staff'       => redirect()->route('admin.tasks'),
-        //     default       => tap(
-        //         redirect()->route('admin.login'),
-        //         fn () => Auth::guard('admin')->logout()
-        //     ),
-        // };
+             $owner = Auth::guard('web')->user();
+             if (!$owner->restaurant || !$owner->restaurant->status) {
+                 Auth::guard('web')->logout();
+                 $request->session()->invalidate();
+                 $request->session()->regenerateToken();
+
+                 return back()->withErrors([
+                     'email' => 'Your restaurant account is inactive.',
+                 ]);
+             }
+
             return redirect()->route('admin.dashboard');
         }
- 
+
         return back()
-        ->withErrors(['email' => 'Invalid email or password'])
-        ->onlyInput('email');
-      
+             ->withErrors(['email' => 'Invalid email or password'])
+             ->onlyInput('email');
     }
 
     public function logout(Request $request)
-{
-    Auth::guard('admin')->logout();
+    {
+        Auth::guard('web')->logout();
 
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-    return redirect()->route('admin.login');
-}
+        return redirect()->route('admin.login.index');
+    }
 }

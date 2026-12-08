@@ -9,6 +9,7 @@ use Illuminate\Auth\AuthenticationException;
 use App\Http\Middleware\StaffRoleMiddleware;
 // use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\Middleware\EnsurePlanFeature;
+use App\Http\Middleware\EnsureRestaurantOwner;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -32,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
              'role' => \App\Http\Middleware\RoleMiddleware::class,
              'staff.role' => StaffRoleMiddleware::class,
               'plan.feature' => EnsurePlanFeature::class,
+              'restaurant.owner' => EnsureRestaurantOwner::class,
         ]);
        $middleware->redirectUsersTo(
          function (Request $request) {
@@ -47,7 +49,11 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->is('super-admin') || $request->is('super-admin/*')) {
                 return route('super-admin.dashboard');
             }
-            return route('staff.dashboard');
+            if ($request->is('restaurant') || $request->is('restaurant/*')) {
+                return route('admin.dashboard');
+            }
+
+            return route('admin.dashboard');
         }
       //  fn ($request) => route('admin.dashboard')
     );
@@ -60,10 +66,14 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         if ($request->is('admin') || $request->is('admin/*')) {
-            return route('admin.login');
+            return route('admin.login.index');
         }
 
-        return route('staff.login');
+        if ($request->is('staff') || $request->is('staff/*')) {
+            return route('staff.login');
+        }
+
+        return route('restaurant.login');
         // fn (Request $request) => route('admin.login.index')
           });
     

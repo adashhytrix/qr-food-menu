@@ -5,59 +5,57 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Admin;
-use App\Models\Role;
+use Illuminate\Support\Facades\Storage;
+use App\Services\CurrentRestaurant;
+
 class ProfileController extends Controller
 {
     public function index()
     {
-          $restaurant = \App\Models\Restaurant::with('currentSubscription.plan')
-            ->firstOrFail();
- 
+        $restaurant = app(CurrentRestaurant::class)
+            ->get()
+            ->load('currentSubscription.plan');
         $subscription = $restaurant->currentSubscription;
-        $admin = Auth::guard('admin')->user();
-// $admin = Auth::guard('admin')->user();
+        $admin = Auth::guard('web')->user();
 
-
-        return view('admin.profile.index', compact('admin', 'subscription','restaurant'));
+        return view('admin.profile.index', compact(
+            'admin',
+            'subscription',
+            'restaurant'
+        ));
     }
 
-     public function update(Request $request)
-{
-    $admin = Auth::guard('admin')->user();
+    public function update(Request $request)
+    {
+        $restaurant = app(CurrentRestaurant::class)->get();
 
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:255'],
-        'bio' => ['nullable', 'string', 'max:1000'],
-        'profile_image' => [
-            'nullable',
-            'image',
-            'mimes:jpg,jpeg,png,webp',
-            'max:2048',
-        ],
-    ]);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
+        ]);
 
-    // Upload profile image only if a new image is selected
-    if ($request->hasFile('profile_image')) {
+        $oldLogo = $restaurant->logo;
+        $removeLogo = $request->boolean('remove_logo');
+        unset($validated['remove_logo']);
 
-        // Delete old image
-        if ($admin->profile_image) {
-            Storage::disk('public')->delete(
-                $admin->profile_image
-            );
+        if ($request->hasFile('logo')) {
+            $validated['logo'] = $request->file('logo')
+                ->store('restaurants/logos', 'public');
+        } elseif ($removeLogo) {
+            $validated['logo'] = null;
         }
 
-        // Store new image
-        $validated['profile_image'] = $request
-            ->file('profile_image')
-            ->store('profiles', 'public');
+        $restaurant->update($validated);
+
+        if ($oldLogo && array_key_exists('logo', $validated) && $oldLogo !== $validated['logo']) {
+            Storage::disk('public')->delete($oldLogo);
+        }
+
+        return redirect()
+            ->route('admin.profile.index')
+            ->with('success', 'Restaurant profile updated successfully.');
     }
-
-    // Update name, bio, and image (if provided)
-    $admin->update($validated);
-
-    return redirect()
-        ->route('admin.profile.index')
-        ->with('success', 'Profile updated successfully.');
-}
 }

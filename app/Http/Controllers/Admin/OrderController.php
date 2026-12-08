@@ -7,12 +7,13 @@ use App\Models\Order;
 use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Services\CurrentRestaurant;
 
 class OrderController extends Controller
 {
     private function restaurant(): Restaurant
     {
-        return Restaurant::firstOrFail();
+        return app(CurrentRestaurant::class)->get();
     }
 
     public function index(Request $request)

@@ -20,6 +20,11 @@ class PlanLimitService
         }
 
         $plan = $subscription->plan;
+        if (!$plan) {
+            throw ValidationException::withMessages([
+                'subscription' => 'Your subscription plan is unavailable. Please contact support.',
+            ]);
+        }
 
         $limits = [
             'products' => [

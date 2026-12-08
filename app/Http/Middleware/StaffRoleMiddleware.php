@@ -17,7 +17,7 @@ class StaffRoleMiddleware
     ): Response {
         $staff = Auth::guard('staff')->user();
 
-        if (!$staff || !$staff->status) {
+        if (!$staff || !$staff->status || !$staff->restaurant?->status) {
             Auth::guard('staff')->logout();
 
             return redirect()->route('staff.login');

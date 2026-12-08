@@ -33,6 +33,17 @@ class StaffLoginController extends Controller
         }
 
         $request->session()->regenerate();
+        $staff = Auth::guard('staff')->user();
+
+        if (!$staff->restaurant || !$staff->restaurant->status) {
+            Auth::guard('staff')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()->withErrors([
+                'email' => 'Your restaurant account is inactive.',
+            ]);
+        }
 
         return redirect()->intended(route('staff.dashboard'));
     }

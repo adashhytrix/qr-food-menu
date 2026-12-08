@@ -71,7 +71,7 @@
           </div>
           <div class="d-flex align-items-center justify-content-between mb-4">
             <div class="form-check">
-              <input class="form-check-input" type="checkbox" id="remember">
+              <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
               <label class="form-check-label" for="remember">Remember me</label>
             </div>
             <a href="#" class="forgot" id="forgotLink">Forgot password?</a>
@@ -98,11 +98,6 @@
       document.getElementById('eyeIcon').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
       toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     });
-
-   const form = document.getElementById('loginForm');
-const button = document.getElementById('loginButton');
-const errorAlert = document.getElementById('errorAlert');
-const successAlert = document.getElementById('successAlert');
 
 form.addEventListener('submit', function (event) {
 

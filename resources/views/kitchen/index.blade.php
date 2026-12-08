@@ -1,5 +1,5 @@
 
-@extends('staff.app')
+@extends(auth('staff')->check() ? 'staff.app' : 'admin.app')
 
 @section('content')
 <main class="main-content">

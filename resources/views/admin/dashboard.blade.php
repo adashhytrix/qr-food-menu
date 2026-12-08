@@ -1,80 +1,100 @@
 @extends('admin.app')
 
+@section('title', $restaurant->name . ' Dashboard')
 
 @section('content')
- 
- 
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">{{ $restaurant->name }}</h2>
+        <p class="text-muted mb-0">Restaurant overview for {{ now()->format('F Y') }}</p>
+    </div>
 
-    <section class="content">
-      <div class="row g-3">
-        <div class="col-12 col-md-6 col-xl-4">
-          <article class="stat-card">
-            <div class="stat-main"><i class="bi bi-tag stat-icon"></i><div class="stat-info"><div class="stat-label">Sales</div><div class="stat-value">54</div><div class="stat-sub">this month</div></div></div>
-            <div class="stat-bottom"><span><i class="bi bi-caret-up-fill trend"></i>340 %</span><svg class="sparkline" viewBox="0 0 135 36" aria-hidden="true"><path d="M1 32 L12 17 L20 23 L31 11 L40 21 L51 19 L61 12 L72 20 L83 17 L94 22 L105 7 L116 13 L126 3 L134 10 L134 36 L1 36Z" fill="#d9f7ef"/><path d="M1 32 L12 17 L20 23 L31 11 L40 21 L51 19 L61 12 L72 20 L83 17 L94 22 L105 7 L116 13 L126 3 L134 10" fill="none" stroke="#39c6a0" stroke-width="2"/></svg></div>
-          </article>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted">Orders this month</div>
+                    <div class="fs-3 fw-bold">{{ $totalOrders }}</div>
+                </div>
+            </div>
         </div>
-        <div class="col-12 col-md-6 col-xl-4">
-          <article class="stat-card">
-            <div class="stat-main"><i class="bi bi-cash-coin stat-icon"></i><div class="stat-info"><div class="stat-label">Money</div><div class="stat-value">98</div><div class="stat-sub">this month</div></div></div>
-            <div class="stat-bottom"><span><i class="bi bi-caret-up-fill trend"></i>90%</span><svg class="sparkline" viewBox="0 0 135 36"><path d="M1 32 L12 17 L20 23 L31 11 L40 21 L51 19 L61 12 L72 20 L83 17 L94 22 L105 7 L116 13 L126 3 L134 10 L134 36 L1 36Z" fill="#d9f7ef"/><path d="M1 32 L12 17 L20 23 L31 11 L40 21 L51 19 L61 12 L72 20 L83 17 L94 22 L105 7 L116 13 L126 3 L134 10" fill="none" stroke="#39c6a0" stroke-width="2"/></svg></div>
-          </article>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted">Paid sales this month</div>
+                    <div class="fs-3 fw-bold">₹{{ number_format($paidSales, 2) }}</div>
+                </div>
+            </div>
         </div>
-        <div class="col-12 col-md-6 col-xl-4">
-          <article class="stat-card">
-            <div class="stat-main"><i class="bi bi-hand-thumbs-up stat-icon"></i><div class="stat-info"><div class="stat-label">Clients</div><div class="stat-value">87</div><div class="stat-sub">this month</div></div></div>
-            <div class="stat-bottom"><span><i class="bi bi-caret-up-fill trend"></i>280 %</span><svg class="sparkline" viewBox="0 0 135 36"><path d="M1 32 L12 17 L20 23 L31 11 L40 21 L51 19 L61 12 L72 20 L83 17 L94 22 L105 7 L116 13 L126 3 L134 10 L134 36 L1 36Z" fill="#d9f7ef"/><path d="M1 32 L12 17 L20 23 L31 11 L40 21 L51 19 L61 12 L72 20 L83 17 L94 22 L105 7 L116 13 L126 3 L134 10" fill="none" stroke="#39c6a0" stroke-width="2"/></svg></div>
-          </article>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted">Open orders</div>
+                    <div class="fs-3 fw-bold">{{ $pendingOrders }}</div>
+                </div>
+            </div>
         </div>
-      </div>
-<div class="card shadow-sm my-4">
-    <div class="card-body">
-{{-- <h2>{{ $restaurant->name }}</h2> --}}
-        <h5>My Subscription</h5>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted">Products</div>
+                    <div class="fs-3 fw-bold">{{ $productsCount }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        @if($subscription)
-            <h4>{{ $subscription->plan->name }} Plan</h4>
-
-            <p>
-                Status:
-                <span class="badge bg-success">
-                    {{ ucfirst($subscription->status) }}
-                </span>
-            </p>
-
-            <p>
-                Expiry:
-                {{ $subscription->ends_at?->format('d M Y') ?? 'Unlimited' }}
-            </p>
-
-            @if($subscription->ends_at)
-                <p>
-                    Days Remaining:
-                    {{ max(0, now()->startOfDay()->diffInDays(
-                        $subscription->ends_at->startOfDay(),
-                        false
-                    )) }}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Subscription</h5>
+            @if($subscription && $subscription->plan)
+                <p class="mb-1">
+                    <strong>{{ $subscription->plan->name }}</strong>
+                    <span class="badge text-bg-secondary">{{ ucfirst($subscription->status) }}</span>
                 </p>
+                <p class="text-muted mb-0">
+                    {{ $subscription->ends_at ? 'Expires ' . $subscription->ends_at->format('d M Y') : 'No expiry date' }}
+                </p>
+            @else
+                <p class="text-danger mb-0">No active subscription found.</p>
             @endif
-        @else
-            <p class="text-danger">No active subscription found.</p>
-        @endif
+        </div>
+    </div>
 
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white fw-semibold">Recent orders</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Table</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Placed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($recentOrders as $order)
+                        <tr>
+                            <td><a href="{{ route('admin.orders.show', $order->id) }}">{{ $order->order_number }}</a></td>
+                            <td>{{ $order->table?->table_number ?? 'N/A' }}</td>
+                            <td>{{ $order->customer_name ?: 'Guest' }}</td>
+                            <td>₹{{ number_format($order->total, 2) }}</td>
+                            <td>{{ ucfirst($order->payment_status) }}</td>
+                            <td>{{ ucfirst($order->status) }}</td>
+                            <td>{{ $order->created_at->format('d M, h:i A') }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">No orders yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
-      <section class="table-card">
-        <div class="table-head"><h2>Data Table</h2><button class="btn-add" data-bs-toggle="modal" data-bs-target="#recordModal" id="addBtn"><i class="bi bi-plus-lg me-1"></i>Add Data</button></div>
-        <div class="table-responsive">
-          <table class="table align-middle">
-            <thead><tr><th>#</th><th>Name</th><th>Company</th><th>Sales</th><th>Date</th><th>Status</th><th class="text-center">Actions</th></tr></thead>
-            <tbody id="recordsBody"></tbody>
-          </table>
-          <div class="empty d-none" id="emptyState">No records found. Try another search or add a new record.</div>
-        </div>
-        <div class="table-footer">
-          <select class="page-size" id="pageSize" aria-label="Rows per page"><option>5</option><option selected>10</option><option>25</option><option>50</option></select>
-          <nav aria-label="Table pagination"><ul class="pagination" id="pagination"></ul></nav>
-        </div>
-      </section>
-    </section>
- 
 @endsection

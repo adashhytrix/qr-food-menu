@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use App\Services\CurrentRestaurant;
 
 class CategoryController extends Controller
 {
@@ -15,8 +15,7 @@ class CategoryController extends Controller
     // Later, get this from the authenticated user's membership.
     private function restaurant()
     {
-       
-        return Restaurant::firstOrFail();
+        return app(CurrentRestaurant::class)->get();
     }
 
     public function index()

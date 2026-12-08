@@ -97,7 +97,7 @@ class RegistrationController extends Controller
         $request->session()->regenerate();
 
         return redirect()
-            ->route('restaurant.dashboard')
+            ->route('admin.dashboard')
             ->with('success', 'Your restaurant account has been created successfully.');
     }
 }

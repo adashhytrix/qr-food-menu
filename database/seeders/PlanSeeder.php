@@ -49,7 +49,11 @@ class PlanSeeder extends Seeder
                 'max_tables' => 100,
                 'max_staff' => 20,
                 'features' => [
-                    'All Basic Features',
+                    'Digital Menu',
+                    'QR Code',
+                    'Order Management',
+                    'Kitchen Display',
+                    'Reports',
                     'Advanced Reports',
                     'Staff Management',
                     'Priority Support',
