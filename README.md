@@ -1,10 +1,50 @@
 # QR Food Menu
 
-A multi-restaurant ordering and management application built with Laravel 12. Restaurant owners manage their own menus and orders; customers browse a public menu and place orders using a restaurant or table QR link.
+QR Food Menu is a multi-restaurant QR menu and ordering platform built with Laravel 12. It includes public digital menus, table-based ordering, restaurant administration, staff tools, subscriptions, payments, reports, and super-admin management.
+
+## Features
+
+### Restaurant owners
+
+- Restaurant registration and owner login
+- Dashboard with orders, sales, open orders, and product totals
+- Category and product management
+- Table management with unique QR links
+- Staff account management
+- Kitchen and order status management
+- Counter and UPI payment handling
+- Restaurant profile and UPI settings
+- Subscription plan feature access
+- Reports and payments views
+
+### Staff
+
+- Manager, kitchen, and waiter roles
+- Staff-specific login and dashboard
+- Kitchen display for order preparation
+- Floor service for table orders
+- Create waiter orders and serve ready orders
+
+### Customers
+
+- Public restaurant menu
+- QR menu for a specific table
+- Product category browsing
+- Shopping cart
+- Counter-payment or UPI checkout
+- Order confirmation and UPI reference submission
+
+### Super admin
+
+- Restaurant monitoring
+- Subscription and plan management
+- Subscription payment tracking
+- Revenue overview
 
 ## Requirements
 
-- PHP 8.2 or newer with PDO SQLite enabled (or configure another supported Laravel database)
+- PHP 8.2 or newer
+- PDO SQLite support, or another Laravel-supported database
 - Composer
 - Node.js and npm
 
@@ -16,21 +56,96 @@ php artisan storage:link
 php artisan serve
 ```
 
-The setup script installs dependencies, creates `.env` and the application key when needed, creates the default SQLite database, runs migrations, seeds the subscription plans, and builds the frontend assets. It does not create demo restaurant or administrator accounts.
+For a complete demo database, run migrations and seeders:
 
-Register a restaurant at `/restaurant/register`. Owners are sent to the restaurant admin workspace at `/admin`. Configure mail, database, and other deployment-specific values in `.env`; set `APP_DEBUG=false` outside local development.
+```sh
+php artisan migrate:fresh --seed
+```
 
-## Main areas
+For the demo and seeders without resetting existing data:
 
-- Public menus: `/menu/{restaurant-slug}` and `/menu/{restaurant-slug}/table/{qr-token}`
-- Restaurant owner workspace: `/admin`
-- Staff workspace: `/staff/login`
-- Platform administration: `/super-admin/login`
+```sh
+php artisan db:seed --class=Database\Seeders\PlanSeeder
+php artisan db:seed --class=Database\Seeders\UserSeeder
+php artisan db:seed --class=Database\Seeders\BalaJiDemoSeeder
+```
 
-Order payments support counter payment and restaurant-configured UPI. Customers can submit a UPI transaction reference for staff verification; staff must verify the transfer in the restaurant's bank or UPI app before approving it. This is a manual flow and does not integrate an automatic payment gateway.
+Configure database, mail, and deployment values in `.env`. Set `APP_DEBUG=false` outside local development.
 
-## Tests
+## Demo accounts
+
+### Demo restaurant owner
+
+- URL: `http://127.0.0.1:8000/restaurant/login`
+- Email: `owner@example.com`
+- Password: `Owner@123`
+- Restaurant: `Demo Restaurant`
+
+### Demo staff
+
+- URL: `http://127.0.0.1:8000/staff/login`
+- Password: `Staff@123`
+
+| Role | Email |
+| --- | --- |
+| Manager | `manager@example.com` |
+| Kitchen | `kitchen@example.com` |
+
+The Demo Restaurant includes 2 categories, 6 products, 2 staff accounts, 5 tables, and a Free trial subscription.
+
+### Super admin
+
+- URL: `http://127.0.0.1:8000/super-admin/login`
+- Email: `superadmin@example.com`
+- Password: `ChangeMe@123`
+
+### Admin account
+
+- Email: `admin@example.com`
+- Password: `Admin@123`
+
+## Main routes
+
+- Owner registration: `/restaurant/register`
+- Owner login: `/restaurant/login`
+- Owner dashboard: `/admin/dashboard`
+- Categories: `/admin/categories`
+- Products: `/admin/products`
+- Tables and QR codes: `/admin/tables`
+- Staff management: `/admin/staff`
+- Orders: `/admin/orders`
+- Payments: `/admin/payments`
+- Public menu: `/menu/demo-restaurant`
+- Table menu: `/menu/demo-restaurant/table/{qr-token}`
+- Staff login: `/staff/login`
+- Staff dashboard: `/staff/dashboard`
+- Super admin: `/super-admin/dashboard`
+
+## Demo video
+
+A recorded client walkthrough is available at:
+
+- `public/demo-videos/client-demo.webm`
+
+Create or refresh the recording:
+
+```sh
+npx playwright install chromium
+npm run demo:video
+```
+
+The recording script covers owner login, dashboard, categories, products, staff, tables, the public QR menu, cart checkout, order confirmation, and staff login.
+
+## Testing
+
+Run the complete Laravel test suite:
 
 ```sh
 php artisan test
+```
+
+Run a focused owner dashboard test:
+
+```sh
+php artisan test --filter=owner_dashboard_uses_only_their_restaurants_data
 ```
