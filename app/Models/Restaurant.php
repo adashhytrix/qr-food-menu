@@ -13,6 +13,8 @@ class Restaurant extends Model
         'slug',
         'logo',
         'phone',
+        'upi_id',
+        'upi_qr_code',
         'address',
         'status',
     ];
@@ -43,6 +45,10 @@ public function staff(): HasMany
 public function payments()
 {
     return $this->hasMany(Payment::class);
+}
+public function upiPaymentSubmissions(): HasMany
+{
+    return $this->hasMany(UpiPaymentSubmission::class);
 }
 public function subscriptions()
 {

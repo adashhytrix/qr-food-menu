@@ -164,6 +164,43 @@ class RestaurantTenantIsolationTest extends TestCase
             ->assertDontSee('FIRST-ORDER');
     }
 
+    public function test_product_pagination_uses_bootstrap_and_shows_the_next_page(): void
+    {
+        [$restaurant, $owner] = $this->createOwner('product-pagination');
+        $category = $restaurant->categories()->create([
+            'name' => 'Pagination Category',
+            'slug' => 'pagination-category',
+            'status' => true,
+        ]);
+
+        foreach (range(1, 11) as $number) {
+            $restaurant->products()->create([
+                'category_id' => $category->id,
+                'name' => "Pagination Product {$number}",
+                'slug' => "pagination-product-{$number}",
+                'price' => 10,
+            ]);
+        }
+
+        $pageOne = $this->actingAs($owner, 'web')
+            ->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertSee('class="pagination"', false)
+            ->assertSee('page=2');
+
+        $pageOneProducts = $pageOne->viewData('products');
+        $this->assertSame(10, $pageOneProducts->count());
+        $this->assertSame('Pagination Product 1', $pageOneProducts->first()->name);
+
+        $pageTwo = $this->get(route('admin.products.index', ['page' => 2]))
+            ->assertOk();
+        $pageTwoProducts = $pageTwo->viewData('products');
+
+        $this->assertSame(1, $pageTwoProducts->count());
+        $this->assertSame(11, $pageTwoProducts->firstItem());
+        $this->assertNotContains($pageTwoProducts->first()->id, $pageOneProducts->modelKeys());
+    }
+
     public function test_owner_can_sign_in_to_the_admin_workspace(): void
     {
         [, $owner] = $this->createOwner('login');
@@ -240,6 +277,11 @@ class RestaurantTenantIsolationTest extends TestCase
         $this->actingAs($owner, 'web')
             ->get(route('admin.kitchen.index'))
             ->assertOk();
+
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee(route('admin.kitchen.index'))
+            ->assertDontSee(route('admin.reports.index'));
     }
 
     public function test_staff_kitchen_requires_their_restaurants_feature(): void

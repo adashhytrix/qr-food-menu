@@ -3,36 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GetStats | Admin Login</title>
+  <title>QR Food Menu | Restaurant Admin</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="../assets/css/admin-login.css" rel="stylesheet">
 </head>
 <body>
   <main class="login-shell">
-    <section class="visual-panel" aria-label="GetStats introduction">
+    <section class="visual-panel" aria-label="QR Food Menu administration">
       <div class="visual-content">
-        <div class="brand"><i class="bi bi-funnel"></i><span><span class="get">Get</span>Stats</span></div>
-        <h1>Manage your business with confidence.</h1>
-        <p>One simple workspace to monitor performance, manage clients and keep your business data organized.</p>
+        <div class="brand"><i class="bi bi-shop"></i><span>QR Food Menu</span></div>
+        <h1>Run your restaurant from one simple workspace.</h1>
+        <p>Manage your digital menu, incoming orders, payments, tables, and team in one place.</p>
         <div class="feature-list">
-          <span class="feature"><i class="bi bi-graph-up-arrow"></i>Live insights</span>
-          <span class="feature"><i class="bi bi-people"></i>Client management</span>
+          <span class="feature"><i class="bi bi-qr-code"></i>QR menus</span>
+          <span class="feature"><i class="bi bi-receipt"></i>Order management</span>
           <span class="feature"><i class="bi bi-shield-check"></i>Secure access</span>
         </div>
       </div>
-      <div class="visual-footer">© <span id="year"></span> GetStats. All rights reserved.</div>
+      <div class="visual-footer">© <span id="year"></span> QR Food Menu</div>
     </section>
 
     <section class="form-panel">
       <div class="login-card">
-        <div class="mobile-brand"><i class="bi bi-funnel me-2"></i><span class="get">Get</span>Stats</div>
+        <div class="mobile-brand"><i class="bi bi-shop me-2"></i>QR Food Menu</div>
         <div class="eyebrow">Admin portal</div>
         <h2>Welcome back!</h2>
         <p class="intro">Please sign in to continue to your dashboard.</p>
 
         <div class="alert alert-danger d-none" id="errorAlert" role="alert"></div>
-        <div class="alert alert-success d-none" id="successAlert" role="status"></div>
 @if (session('error'))
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
         {{ session('error') }}
@@ -50,7 +49,7 @@
             <label class="form-label" for="email">Email address</label>
             <div class="input-group">
               <span class="input-group-text"><i class="bi bi-envelope"></i></span>
-              <input class="form-control"  name="email" value="{{ old('email') }}" id="email" type="email" placeholder="admin@example.com" autocomplete="username" required>
+              <input class="form-control"  name="email" value="{{ old('email') }}" id="email" type="email" placeholder="owner@example.com" autocomplete="username" required>
             </div>
               @error('email')
     <small class="text-danger">{{ $message }}</small>
@@ -74,7 +73,7 @@
               <input class="form-check-input" type="checkbox" id="remember" name="remember" value="1">
               <label class="form-check-label" for="remember">Remember me</label>
             </div>
-            <a href="#" class="forgot" id="forgotLink">Forgot password?</a>
+            <span class="forgot">Need help? Contact your restaurant administrator.</span>
           </div>
           <button class="btn btn-login" type="submit" id="loginButton">Sign In <i class="bi bi-arrow-right ms-1"></i></button>
         </form>
@@ -89,7 +88,6 @@
     const toggle = document.getElementById('togglePassword');
     const form = document.getElementById('loginForm');
     const errorAlert = document.getElementById('errorAlert');
-    const successAlert = document.getElementById('successAlert');
     const button = document.getElementById('loginButton');
 
     toggle.addEventListener('click', () => {
@@ -102,7 +100,6 @@
 form.addEventListener('submit', function (event) {
 
     errorAlert?.classList.add('d-none');
-    successAlert?.classList.add('d-none');
 
     form.classList.add('was-validated');
 
@@ -118,7 +115,6 @@ form.addEventListener('submit', function (event) {
         return;
     }
 
-    // Laravel ko form submit hone dein
     button.disabled = true;
     button.innerHTML = `
         <span class="spinner-border spinner-border-sm me-2"></span>
@@ -126,12 +122,6 @@ form.addEventListener('submit', function (event) {
     `;
 });
 
-    document.getElementById('forgotLink').addEventListener('click', (event) => {
-      event.preventDefault();
-      errorAlert.textContent = 'Please contact your system administrator to reset your password.';
-      errorAlert.classList.remove('d-none');
-      successAlert.classList.add('d-none');
-    });
   </script>
 </body>
 </html>

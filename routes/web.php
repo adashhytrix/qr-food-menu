@@ -36,6 +36,11 @@ Route::get('/menu/{slug}/order-success/{order}', [
     'success'
 ])->name('menu.order.success');
 
+Route::post('/menu/{slug}/order/{order}/upi-reference', [
+    CustomerOrderController::class,
+    'submitUpiReference'
+])->name('menu.order.upi-reference');
+
 Route::get('/menu/{slug}', [PublicMenuController::class, 'index'])
     ->name('menu.index');
 

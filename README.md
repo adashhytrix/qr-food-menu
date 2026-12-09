@@ -27,7 +27,7 @@ Register a restaurant at `/restaurant/register`. Owners are sent to the restaura
 - Staff workspace: `/staff/login`
 - Platform administration: `/super-admin/login`
 
-Order payments are recorded manually (cash or UPI); this project does not currently integrate an online payment gateway.
+Order payments support counter payment and restaurant-configured UPI. Customers can submit a UPI transaction reference for staff verification; staff must verify the transfer in the restaurant's bank or UPI app before approving it. This is a manual flow and does not integrate an automatic payment gateway.
 
 ## Tests
 

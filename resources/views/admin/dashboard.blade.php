@@ -4,9 +4,22 @@
 
 @section('content')
 <div class="container-fluid py-4">
-    <div class="mb-4">
-        <h2 class="fw-bold mb-1">{{ $restaurant->name }}</h2>
-        <p class="text-muted mb-0">Restaurant overview for {{ now()->format('F Y') }}</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">{{ $restaurant->name }}</h2>
+            <p class="text-muted mb-0">Restaurant overview for {{ now()->format('F Y') }}</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.products.create') }}" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add product
+            </a>
+            <a href="{{ route('admin.categories.create') }}" class="btn btn-outline-primary">
+                <i class="bi bi-tag me-1" aria-hidden="true"></i>Add category
+            </a>
+            <a href="{{ route('admin.tables.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-qr-code me-1" aria-hidden="true"></i>Manage QR tables
+            </a>
+        </div>
     </div>
 
     <div class="row g-3 mb-4">
@@ -83,7 +96,12 @@
                             <td>{{ $order->table?->table_number ?? 'N/A' }}</td>
                             <td>{{ $order->customer_name ?: 'Guest' }}</td>
                             <td>₹{{ number_format($order->total, 2) }}</td>
-                            <td>{{ ucfirst($order->payment_status) }}</td>
+                            <td>
+                                <span class="badge {{ $order->payment_status === 'paid' ? 'text-bg-success' : 'text-bg-warning' }}">
+                                    {{ ucfirst($order->payment_status) }}
+                                </span>
+                                <div class="small text-muted">{{ strtoupper($order->payment_method) }}</div>
+                            </td>
                             <td>{{ ucfirst($order->status) }}</td>
                             <td>{{ $order->created_at->format('d M, h:i A') }}</td>
                         </tr>

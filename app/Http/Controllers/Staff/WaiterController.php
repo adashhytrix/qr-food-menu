@@ -5,13 +5,10 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Restaurant;
-use App\Models\RestaurantTable;
-use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class WaiterController extends Controller
 {
@@ -20,97 +17,71 @@ class WaiterController extends Controller
         return Auth::guard('staff')->user()->restaurant;
     }
 
-    // public function index()
-    // {
-    //     $restaurant = $this->restaurant();
-
-    //     $tables = $restaurant->tables()
-    //         ->where('status', true)
-    //         ->with(['orders' => function ($query) {
-    //             $query->whereIn('status', [
-    //                 'pending', 'accepted', 'preparing', 'ready'
-    //             ])->latest();
-    //         }])
-    //         ->get();
-
-    //     return view('staff.waiter.index', compact('tables'));
-    // }
-
     public function index()
-{
-    // dd('s');
-    $restaurant = $this->restaurant();
+    {
+        $restaurant = $this->restaurant();
 
-    $tables = $restaurant->tables()
-        ->where('status', true)
-        ->with(['orders' => function ($query) {
-            $query->whereIn('status', [
-                'pending',
-                'accepted',
-                'preparing',
-                'ready',
-                'served'
-            ])
-            ->with('items')
-            ->latest();
-        }])
-        ->get();
+        $tables = $restaurant->tables()
+            ->where('status', true)
+            ->with(['orders' => function ($query) {
+                $query->whereIn('status', [
+                    'pending',
+                    'accepted',
+                    'preparing',
+                    'ready',
+                    'served',
+                ])
+                    ->with('items')
+                    ->latest();
+            }])
+            ->orderBy('table_number')
+            ->get();
 
-    $readyOrders = $restaurant->orders()
-        ->with('items')
-        ->where('status', 'ready')
-        ->latest()
-        ->get();
+        $readyOrders = $restaurant->orders()
+            ->with(['items', 'table'])
+            ->where('status', 'ready')
+            ->latest()
+            ->get();
 
-    $servedOrders = $restaurant->orders()
-        ->with('items')
-        ->where('status', 'served')
-        ->latest()
-        ->take(10)
-        ->get();
+        $servedOrders = $restaurant->orders()
+            ->with(['items', 'table'])
+            ->where('status', 'served')
+            ->latest()
+            ->take(10)
+            ->get();
 
-    return view('staff.waiter.index', compact(
-        'tables',
-        'readyOrders',
-        'servedOrders'
-    ));
-}
-public function serveOrder($id)
-{
-    $restaurant = $this->restaurant();
-
-    $order = DB::transaction(function () use (
-        $restaurant,
-        $id
-    ) {
-        $order = $restaurant->orders()
-            ->where('id', $id)
-            ->lockForUpdate()
-            ->firstOrFail();
-
-        if ($order->status !== 'ready') {
-            return false;
-        }
-
-        $order->update([
-            'status' => 'served',
-        ]);
-
-        return true;
-    });
-
-    if (!$order) {
-        return back()->with(
-            'error',
-            'Only ready orders can be served.'
-        );
+        return view('staff.waiter.index', compact(
+            'tables',
+            'readyOrders',
+            'servedOrders'
+        ));
     }
 
-    return back()->with(
-        'success',
-        'Order marked as served successfully.'
-    );
-}
+    public function serveOrder($id)
+    {
+        $restaurant = $this->restaurant();
+
+        $order = DB::transaction(function () use ($restaurant, $id) {
+            $order = $restaurant->orders()
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->status !== 'ready') {
+                return false;
+            }
+
+            $order->update(['status' => 'served']);
+
+            return true;
+        });
+
+        if (!$order) {
+            return back()->with('error', 'Only ready orders can be served.');
+        }
+
+        return back()->with('success', 'Order marked as served successfully.');
+    }
     public function createOrder($tableId)
     {
         $restaurant = $this->restaurant();
@@ -155,16 +126,25 @@ public function serveOrder($id)
                 'integer',
                 'distinct',
             ],
-            'items.*.quantity' => 'required|integer|min:1|max:20',
+            'items.*.quantity' => 'required|integer|min:0|max:20',
         ]);
+
+        $items = collect($validated['items'])
+            ->filter(fn ($item) => (int) $item['quantity'] > 0)
+            ->values();
+
+        if ($items->isEmpty()) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'items' => 'Choose at least one product for the order.',
+            ]);
+        }
 
         $order = DB::transaction(function () use (
             $validated,
+            $items,
             $restaurant,
             $table
         ) {
-            $items = collect($validated['items']);
-
             $products = Product::where('restaurant_id', $restaurant->id)
                 ->whereIn('id', $items->pluck('product_id'))
                 ->where('is_available', true)
@@ -228,6 +208,7 @@ public function serveOrder($id)
         $restaurant = $this->restaurant();
 
         $table = $restaurant->tables()
+            ->where('status', true)
             ->findOrFail($tableId);
 
         $orders = $restaurant->orders()

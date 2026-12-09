@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Restaurant;
+use App\Models\RestaurantTable;
 use App\Models\Staff;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -24,10 +25,24 @@ class BalaJiDemoSeeder extends Seeder
     {
         DB::transaction(function (): void {
             $restaurant = Restaurant::query()
-                ->whereRaw('LOWER(name) = ?', ['bala ji'])
-                ->sole();
+                ->where(function ($query): void {
+                    $query->whereRaw('LOWER(name) = ?', ['bala ji'])
+                        ->orWhereRaw('LOWER(name) = ?', ['balaji'])
+                        ->orWhereIn('slug', ['bala-ji', 'balaji']);
+                })
+                ->first();
 
-            $restaurant->update(['name' => 'Bala Ji']);
+            if (!$restaurant) {
+                $restaurant = Restaurant::create([
+                    'name' => 'Bala Ji',
+                    'slug' => 'bala-ji',
+                    'phone' => '9000000000',
+                    'address' => 'Demo Restaurant Address',
+                    'status' => true,
+                ]);
+            } else {
+                $restaurant->update(['name' => 'Bala Ji', 'status' => true]);
+            }
 
             $menu = [
                 [
@@ -157,8 +172,14 @@ class BalaJiDemoSeeder extends Seeder
                     'phone' => '9000000002',
                     'role' => 'kitchen',
                 ],
+                [
+                    'name' => 'Ravi Patel',
+                    'email' => 'ravi.waiter@balaji.example.test',
+                    'phone' => '9000000003',
+                    'role' => 'waiter',
+                ],
             ] as $employee) {
-                Staff::firstOrCreate(
+                Staff::updateOrCreate(
                     [
                         'restaurant_id' => $restaurant->id,
                         'email' => $employee['email'],
@@ -166,8 +187,21 @@ class BalaJiDemoSeeder extends Seeder
                     [
                         'name' => $employee['name'],
                         'phone' => $employee['phone'],
-                        'password' => Str::random(48),
+                        'password' => 'Staff@123',
                         'role' => $employee['role'],
+                        'status' => true,
+                    ]
+                );
+            }
+
+            foreach (range(1, 10) as $tableNumber) {
+                RestaurantTable::firstOrCreate(
+                    [
+                        'restaurant_id' => $restaurant->id,
+                        'table_number' => (string) $tableNumber,
+                    ],
+                    [
+                        'qr_token' => Str::lower(Str::random(32)),
                         'status' => true,
                     ]
                 );

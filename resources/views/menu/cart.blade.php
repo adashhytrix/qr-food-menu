@@ -107,7 +107,7 @@
 
                 <p class="text-muted small">
                     Tax is not included in this MVP.
-                    Pay at the restaurant counter.
+                    Pay at the counter or use UPI if the restaurant has enabled it.
                 </p>
 
                 <hr>
@@ -145,6 +145,44 @@
                         <textarea name="notes" class="form-control"
                                   rows="2">{{ old('notes') }}</textarea>
                     </div>
+
+                    <fieldset class="mb-3">
+                        <legend class="form-label fs-6 fw-semibold">Payment method</legend>
+                        <div class="d-flex flex-column gap-2">
+                            <label class="border rounded-3 p-3 d-flex align-items-start gap-2 bg-white">
+                                <input
+                                    class="form-check-input mt-1"
+                                    type="radio"
+                                    name="payment_method"
+                                    value="counter"
+                                    @checked(old('payment_method', 'counter') === 'counter')
+                                >
+                                <span>
+                                    <span class="d-block fw-semibold">Pay at counter</span>
+                                    <span class="small text-muted">Pay restaurant staff when your order is served.</span>
+                                </span>
+                            </label>
+
+                            @if($restaurant->upi_id)
+                                <label class="border rounded-3 p-3 d-flex align-items-start gap-2 bg-white">
+                                    <input
+                                        class="form-check-input mt-1"
+                                        type="radio"
+                                        name="payment_method"
+                                        value="upi"
+                                        @checked(old('payment_method') === 'upi')
+                                    >
+                                    <span>
+                                        <span class="d-block fw-semibold">Pay with UPI</span>
+                                        <span class="small text-muted">Pay {{ $restaurant->upi_id }} and submit your transaction reference.</span>
+                                    </span>
+                                </label>
+                            @endif
+                        </div>
+                        @error('payment_method')
+                            <small class="text-danger d-block mt-2">{{ $message }}</small>
+                        @enderror
+                    </fieldset>
 
                     <button class="btn btn-success btn-lg w-100">
                         Place Order · ₹{{ number_format($subtotal, 2) }}

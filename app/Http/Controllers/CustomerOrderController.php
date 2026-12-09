@@ -143,6 +143,7 @@ class CustomerOrderController extends Controller
     public function checkout(Request $request, string $slug, string $token)
     {
         $validated = $request->validate([
+            'payment_method' => ['required', 'in:counter,upi'],
             'customer_name' => ['nullable', 'string', 'max:100'],
             'customer_phone' => [
                 'nullable',
@@ -155,6 +156,12 @@ class CustomerOrderController extends Controller
 
         $restaurant = $this->getRestaurant($slug);
         $table = $this->getTable($restaurant, $token);
+
+        if ($validated['payment_method'] === 'upi' && !$restaurant->upi_id) {
+            return back()
+                ->withErrors(['payment_method' => 'UPI payments are not configured for this restaurant.'])
+                ->withInput();
+        }
 
         $key = $this->cartKey($restaurant, $table);
         $cart = session()->get($key, []);
@@ -207,7 +214,7 @@ class CustomerOrderController extends Controller
                 'subtotal' => $subtotal,
                 'tax' => $tax,
                 'total' => $total,
-                'payment_method' => 'counter',
+                'payment_method' => $validated['payment_method'],
                 'payment_status' => 'pending',
                 'status' => 'pending',
                 'notes' => $validated['notes'] ?? null,
@@ -236,11 +243,53 @@ class CustomerOrderController extends Controller
         ]);
     }
 
+    public function submitUpiReference(Request $request, string $slug, string $orderNumber)
+    {
+        $validated = $request->validate([
+            'reference' => ['required', 'string', 'min:4', 'max:255'],
+        ]);
+        $restaurant = $this->getRestaurant($slug);
+
+        abort_unless($restaurant->upi_id, 404);
+
+        $isAwaitingPayment = DB::transaction(function () use ($restaurant, $orderNumber, $validated) {
+            $order = $restaurant->orders()
+                ->where('order_number', $orderNumber)
+                ->where('payment_method', 'upi')
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->status === 'cancelled' || $order->payment_status === 'paid' || $order->payment()->exists()) {
+                return false;
+            }
+
+            $order->upiPaymentSubmission()->updateOrCreate(
+                ['order_id' => $order->id],
+                [
+                    'restaurant_id' => $restaurant->id,
+                    'reference' => $validated['reference'],
+                    'status' => 'pending',
+                    'submitted_at' => now(),
+                    'reviewed_at' => null,
+                    'review_notes' => null,
+                ]
+            );
+
+            return true;
+        });
+
+        if (!$isAwaitingPayment) {
+            return back()->with('error', 'This order is not awaiting a UPI payment.');
+        }
+
+        return back()->with('success', 'UPI reference submitted. The restaurant will verify your payment.');
+    }
+
     public function success(string $slug, string $order)
     {
         $restaurant = $this->getRestaurant($slug);
 
-        $order = Order::with(['items', 'table'])
+        $order = Order::with(['items', 'table', 'upiPaymentSubmission'])
             ->where('restaurant_id', $restaurant->id)
             ->where('order_number', $order)
             ->firstOrFail();

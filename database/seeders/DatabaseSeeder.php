@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             RestaurantSeeder::class,
             SuperAdminSeeder::class,
             PlanSeeder::class,
+            BalaJiDemoSeeder::class,
+            UserSeeder::class,
         ]);
     }
 }

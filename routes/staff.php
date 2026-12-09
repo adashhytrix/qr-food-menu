@@ -3,7 +3,8 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Staff\Auth\StaffLoginController;
-use App\Http\Controllers\Admin\KitchenController;
+use App\Http\Controllers\Staff\KitchenController;
+use App\Http\Controllers\Staff\StaffDashboardController;
 use App\Http\Controllers\Staff\WaiterController;
 
 // Staff Authentication
@@ -19,9 +20,9 @@ Route::prefix('staff')
     ->middleware('auth:staff')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            return view('staff.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', StaffDashboardController::class)
+            ->middleware('staff.role:manager,kitchen,waiter')
+            ->name('dashboard');
 
         Route::post('/logout', [StaffLoginController::class, 'logout'])
             ->name('logout');
@@ -48,8 +49,8 @@ Route::prefix('staff')
 
         });
 
-        // Waiter Only
-        Route::middleware('staff.role:waiter')->group(function () {
+        // Waiter and manager service tools
+        Route::middleware('staff.role:manager,waiter')->group(function () {
 
             Route::get('/waiter', [WaiterController::class, 'index'])
                 ->name('waiter.index');

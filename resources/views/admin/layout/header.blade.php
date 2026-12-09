@@ -4,7 +4,7 @@
     $pageTitle = ucwords(str_replace(['-', '_'], ' ', $sectionName));
 @endphp
 <header class="topbar">
-    <button class="icon-btn menu-toggle d-lg-none" id="menuToggle" aria-label="Open menu">
+    <button class="icon-btn menu-toggle d-lg-none" id="menuToggle" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
         <i class="bi bi-list" aria-hidden="true"></i>
     </button>
     <div class="page-title">{{ $pageTitle }}</div>

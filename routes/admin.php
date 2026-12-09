@@ -75,8 +75,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 Route::get('/payments', [PaymentController::class, 'index'])
                     ->name('payments.index');
 
+                Route::put('/payments/settings', [PaymentController::class, 'updateSettings'])
+                    ->name('payments.settings');
+
                 Route::post('/payments/{id}/record', [PaymentController::class, 'record'])
                     ->name('payments.record');
+
+                Route::post('/payments/upi-submissions/{id}/approve', [PaymentController::class, 'approveUpiSubmission'])
+                    ->name('payments.upi.approve');
+
+                Route::post('/payments/upi-submissions/{id}/reject', [PaymentController::class, 'rejectUpiSubmission'])
+                    ->name('payments.upi.reject');
 
                 Route::get('/payments/{id}', [PaymentController::class, 'show'])
                     ->name('payments.show');
