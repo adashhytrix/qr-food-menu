@@ -152,13 +152,15 @@ php artisan test --filter=owner_dashboard_uses_only_their_restaurants_data
 ## Project Screenshots
 
 ### Login Page
-![Login](screenshots/login.png)
+![Login](screenshots/admin_login.png)
 
 ### Admin Dashboard
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](screenshots/admin_dashboard.png)
 
 ### User Management
-![Users](screenshots/users.png)
+![Users](screenshots/staff_list.png)
 
-### Role Management
-![Roles](screenshots/roles.png)
+### Categories Management
+![Roles](screenshots/categories_list.png)
+### Product Management
+![Roles](screenshots/product_list.png)
