@@ -149,3 +149,16 @@ Run a focused owner dashboard test:
 ```sh
 php artisan test --filter=owner_dashboard_uses_only_their_restaurants_data
 ```
+## Project Screenshots
+
+### Login Page
+![Login](screenshots/login.png)
+
+### Admin Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### User Management
+![Users](screenshots/users.png)
+
+### Role Management
+![Roles](screenshots/roles.png)
