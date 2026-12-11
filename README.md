@@ -152,7 +152,7 @@ php artisan test --filter=owner_dashboard_uses_only_their_restaurants_data
 ## Project Screenshots
 
 ### Login Page
-![Login](screenshots/admin login.png)
+/screenshots/admin login.png
 
 ### Admin Dashboard
 ![Dashboard](screenshots/dashboard.png)
