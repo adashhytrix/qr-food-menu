@@ -152,11 +152,7 @@ php artisan test --filter=owner_dashboard_uses_only_their_restaurants_data
 ## Project Screenshots
 
 ### Login Page
-<<<<<<< HEAD
 ![Login](screenshots/admin_login.png)
-=======
-/screenshots/admin_login.png
->>>>>>> d8c01452926df47c922295e134398662f909b5f7
 
 ### Admin Dashboard
 ![Dashboard](screenshots/admin_dashboard.png)
@@ -164,12 +160,7 @@ php artisan test --filter=owner_dashboard_uses_only_their_restaurants_data
 ### User Management
 ![Users](screenshots/staff_list.png)
 
-<<<<<<< HEAD
 ### Categories Management
 ![Roles](screenshots/categories_list.png)
 ### Product Management
 ![Roles](screenshots/product_list.png)
-=======
-### Role Management
-![Roles](screenshots/roles.png)
->>>>>>> d8c01452926df47c922295e134398662f909b5f7
